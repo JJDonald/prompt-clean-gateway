@@ -300,6 +300,9 @@ func (h *Handler) cleanAndForward(
 				protocol: proto,
 				reqMap:   reqMap,
 			}))
+			// Response restoration only decodes gzip/identity; request an uncompressed response so
+			// br/zstd/deflate never reach the client with mapped tool names left unrestored.
+			r.Header.Set("Accept-Encoding", "identity")
 		}
 		// Forward rewritten uncompressed JSON bytes cleanly.
 		r.Body = io.NopCloser(bytes.NewReader(working))

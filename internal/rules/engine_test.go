@@ -621,7 +621,7 @@ func TestValidationAndExpansionCapGuard(t *testing.T) {
 }
 
 func BenchmarkApplyAntigravityRules(b *testing.B) {
-	rulesPath := `..\..\configs\rules\antigravity.json`
+	rulesPath := "../../configs/rules/antigravity.json"
 	rawRules, err := os.ReadFile(rulesPath)
 	if err != nil {
 		b.Skipf("antigravity rules file not present: %v", err)
@@ -685,7 +685,7 @@ func BenchmarkApplyAntigravityRules(b *testing.B) {
 }
 
 func TestAntigravityPIDesktopCoverageAndRedlines(t *testing.T) {
-	rawRules, err := os.ReadFile(`..\..\configs\rules\antigravity.json`)
+	rawRules, err := os.ReadFile("../../configs/rules/antigravity.json")
 	if err != nil {
 		t.Fatalf("read antigravity.json: %v", err)
 	}

@@ -60,17 +60,25 @@ func RestoreHTTPResponse(resp *http.Response, protocol string, reqMap *RequestMa
 	if maxJSONBytes <= 0 {
 		maxJSONBytes = 32 * 1024 * 1024
 	}
-	rawBody, err := io.ReadAll(io.LimitReader(resp.Body, maxJSONBytes+1))
-	_ = resp.Body.Close()
+	src := resp.Body
+	rawBody, err := io.ReadAll(io.LimitReader(src, maxJSONBytes+1))
 	if err != nil {
-		resp.Body = io.NopCloser(bytes.NewReader(rawBody))
-		return nil
+		// The body is incomplete; let ReverseProxy close it and report an upstream error
+		// instead of forwarding a truncated body under the original Content-Length.
+		return err
 	}
 	if int64(len(rawBody)) > maxJSONBytes {
-		// Should not normally happen for LLM JSON responses; fail-open.
-		resp.Body = io.NopCloser(bytes.NewReader(rawBody))
+		// Oversized: fail-open by streaming the already-read prefix followed by the unread remainder.
+		resp.Body = struct {
+			io.Reader
+			io.Closer
+		}{
+			Reader: io.MultiReader(bytes.NewReader(rawBody), src),
+			Closer: src,
+		}
 		return nil
 	}
+	_ = src.Close()
 
 	jsonBytes := rawBody
 	wasGzip := ce == "gzip"
@@ -557,6 +565,7 @@ type sseRestoreReader struct {
 	pending []byte
 	ready   []byte
 	eof     bool
+	err     error // upstream read error, surfaced after buffered events are delivered
 	readBuf []byte
 }
 
@@ -597,6 +606,9 @@ func (r *sseRestoreReader) processSSEEvent(eventBody, sep []byte) {
 
 func (r *sseRestoreReader) Read(p []byte) (int, error) {
 	for len(r.ready) == 0 {
+		if r.err != nil {
+			return 0, r.err
+		}
 		if r.eof {
 			return 0, io.EOF
 		}
@@ -623,9 +635,9 @@ func (r *sseRestoreReader) Read(p []byte) (int, error) {
 				if r.search != nil {
 					r.search.flushAll(r.emitFrame)
 				}
+				r.err = err
 				if len(r.ready) > 0 {
 					// Deliver already-buffered clean events before surfacing error on next Read.
-					r.eof = true
 					break
 				}
 				return 0, err
