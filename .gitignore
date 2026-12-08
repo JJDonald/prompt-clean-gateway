@@ -1,0 +1,10 @@
+prompt-clean-gateway
+prompt-clean-gateway.exe
+prompt-clean-gateway-*
+*.test
+*.test.exe
+*.out
+*.prof
+__pycache__/
+configs/config.json
+configs/rules/*.local.json

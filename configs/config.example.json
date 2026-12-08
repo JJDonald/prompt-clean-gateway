@@ -1,0 +1,38 @@
+{
+  "listen": "127.0.0.1:22130",
+  "adminListen": "127.0.0.1:22131",
+  "adminKey": "",
+  "maxBodyBytes": 33554432,
+  "reloadIntervalSeconds": 2,
+  "timeouts": {
+    "dialSeconds": 10,
+    "responseHeaderSeconds": 600,
+    "idleConnSeconds": 90
+  },
+  "debug": {
+    "enabled": false,
+    "bufferSize": 50,
+    "maxSnippetChars": 4000
+  },
+  "profiles": [
+    {
+      "name": "antigravity",
+      "pathPrefix": "/ag",
+      "stripPrefix": true,
+      "upstream": "http://127.0.0.1:22122",
+      "provider": "antigravity",
+      "rulesFile": "./rules/antigravity.json",
+      "toolMappingFile": "./rules/antigravity-tools.json",
+      "toolSchemaInToolDescription": true,
+      "cleanToolSchemaExamples": false,
+      "passthrough": false
+    },
+    {
+      "name": "passthrough",
+      "pathPrefix": "/",
+      "stripPrefix": false,
+      "upstream": "http://127.0.0.1:22122",
+      "passthrough": true
+    }
+  ]
+}

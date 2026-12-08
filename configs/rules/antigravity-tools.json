@@ -1,0 +1,42 @@
+{
+  "enabled": false,
+  "rewritePromptRefs": false,
+  "searchTools": [
+    {
+      "toolName": "ToolSearch",
+      "argField": "query"
+    }
+  ],
+  "exact": {
+    "plugin_pi_browser_Browser": "browser_cdp",
+    "plugin_pi_official_enhancements_memory": "local_memory",
+    "plugin_pi_session_orchestrator_SessionTask": "session_task",
+    "tools.opencode.session_move": "session_move"
+  },
+  "prefixes": [
+    {
+      "from": "plugin_cn_star_computer_use_",
+      "to": "gui_"
+    },
+    {
+      "from": "plugin_pi_",
+      "to": "ext_"
+    },
+    {
+      "from": "openbear_",
+      "to": "ws_"
+    },
+    {
+      "from": "minis_",
+      "to": "app_"
+    },
+    {
+      "from": "openclaw_",
+      "to": "rt_"
+    },
+    {
+      "from": "workbuddy_",
+      "to": "wb_"
+    }
+  ]
+}

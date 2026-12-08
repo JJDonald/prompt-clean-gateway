@@ -1,0 +1,2272 @@
+{
+  "enabled": true,
+  "rules": [
+    {
+      "id": "ag-poweredby-model",
+      "name": "反重力：中性化 powered-by 模型自报（WorkBuddy / DSH 防 429）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "This conversation is powered by\\s+(?:o[134](?:-[A-Za-z0-9._-]*[A-Za-z0-9])?(?:[ \\t](?:mini|pro|high|low|medium|preview)){0,2}|(?:gemini|claude|gpt|deepseek|glm|grok|qwen|kimi|minimax|llama|mistral)(?:-[A-Za-z0-9._-]*[A-Za-z0-9]|[ \\t](?:(?:Sonnet|Opus|Haiku|Pro|Flash|Ultra|Mini|Max|Turbo|Lite|Codex|Coder|Large|Small)[ \\t])?[vrkm]?\\d(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|[ \\t](?:Sonnet|Opus|Haiku|Pro|Flash|Ultra|Mini|Max|Turbo|Lite|Codex|Coder|Large|Small)|\\d(?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:[ \\t](?:Sonnet|Opus|Haiku|Pro|Flash|Ultra|Nano|Mini|Max|Turbo|Plus|Lite|Preview|Thinking|Argon|Carbon|Hydrogen|Neon|Low|Medium|High|Fast|Large|Small|Codex|Coder|Instruct|Chat|Experimental|Exp|Reasoning)){0,3})(?:[ \\t]\\(thinking\\))?(?![A-Za-z0-9_-])",
+        "patterns": [],
+        "replacement": "This conversation is powered by the AI assistant",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-poweredby-agent-model",
+      "name": "反重力：中性化 coding agent powered-by 模型自报（非贪婪防吞句、保留第二人称）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "You are a coding agent powered by (?:the (?:[^\\n.]|\\.\\d){1,80}? model(?:[ \\t]+family)?\\b|(?:o[134](?:-[A-Za-z0-9._-]*[A-Za-z0-9])?(?:[ \\t](?:mini|pro|high|low|medium|preview)){0,2}|(?:gemini|claude|gpt|deepseek|glm|grok|qwen|kimi|minimax|llama|mistral)(?:-[A-Za-z0-9._-]*[A-Za-z0-9]|[ \\t](?:(?:Sonnet|Opus|Haiku|Pro|Flash|Ultra|Mini|Max|Turbo|Lite|Codex|Coder|Large|Small)[ \\t])?[vrkm]?\\d(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|[ \\t](?:Sonnet|Opus|Haiku|Pro|Flash|Ultra|Mini|Max|Turbo|Lite|Codex|Coder|Large|Small)|\\d(?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:[ \\t](?:Sonnet|Opus|Haiku|Pro|Flash|Ultra|Nano|Mini|Max|Turbo|Plus|Lite|Preview|Thinking|Argon|Carbon|Hydrogen|Neon|Low|Medium|High|Fast|Large|Small|Codex|Coder|Instruct|Chat|Experimental|Exp|Reasoning)){0,3})(?:[ \\t]\\(thinking\\))?(?:[ \\t]+model(?:[ \\t]+family)?)?(?![A-Za-z0-9_-]))",
+        "patterns": [],
+        "replacement": "You are a coding agent",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-known-agent-identities",
+      "name": "反重力：等价替换上游已知 429 第三方身份句",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\bYou are (?:Claude Code, Anthropic['\\u2019]s official CLI for Claude|a coding agent running in the Codex CLI|a coding assistant running inside pi(?:, a coding agent harness)?(?![A-Za-z0-9_-])|a personal assistant running inside OpenClaw|omp['\\u2019]s trusted coding assistant|an AI agent powered by DeepSeek Harness)\\b",
+        "patterns": [],
+        "replacement": "You are a general-purpose AI assistant",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-agent-identity",
+      "name": "反重力：泛化中性化行首第三方 Agent 身份声明",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?m)(^[ \\t]*(?:(?:[-*+]|\\d+\\.|>|#{1,6})[ \\t]+)?(?:<(?:identity|system)>[ \\t]*|\\*\\*)?|[.!?][ \\t]+)you are[ \\t]+(\\*\\*|)(?:minis|openbear|workbuddy|codebuddy|opencode|openclaw|pi-desktop|pi[ \\t]+desktop|omp|aider|cline|cursor|windsurf|cascade|kiro|claude|codex|roo|trae|devin|manus|hermes)(?:\\.(?:ai|sh|dev))?(?:[ \\t]+(?:Code|Agent|CLI|AI|Bot|Desktop|Assistant|Harness))?\\2(?:,[ \\t]*(?:(?:an?[ \\t]+)?(?:(?:powerful|capable|trusted|helpful|personal|private|local|official)[ \\t]+)?(?:(?:coding|mobile|agentic|autonomous|intelligent|smart)[ \\t]+)?(?:AI[ \\t]+)?(?:coding[ \\t]+)?(?:assistant|agent)|[A-Za-z](?:[A-Za-z0-9._-]*[A-Za-z0-9])?['\\u2019]s[ \\t]+(?:official[ \\t]+)?(?:AI[ \\t]+)?(?:coding[ \\t]+)?(?:assistant|agent|CLI)))?(?=\\.(?![A-Za-z0-9_])|[\\s,\\uff0c\\u3002:!—\\n\\*<]|$)",
+        "patterns": [],
+        "replacement": "\\1You are a general-purpose AI assistant",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-agent-identity-generic",
+      "name": "反重力：泛化中性化未知混写 Agent 身份句（需带角色词或同位语、防误伤与回溯）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?m)^([ \\t]*(?:(?:[-*+]|\\d+\\.|>|#{1,6})[ \\t]+)?(?:<(?:identity|system)>[ \\t]*|\\*\\*)?)(?i:you are)[ \\t]+(?!(?i:antigravity|an?|the|not|never|always|only|just|my|your|our|their|this|that)\\b)[A-Z][A-Z0-9_-]*[a-z][A-Za-z0-9_-]*(?:\\.(?:ai|sh|dev))?(?:(?i:[ \\t]+(?:Code|Agent|CLI|AI|Bot|Desktop|Assistant|Harness))(?i:,[ \\t]*(?:an?[ \\t]+)?(?:(?:powerful|capable|trusted|helpful|personal|coding|mobile|agentic)[ \\t]+)?(?:AI[ \\t]+)?(?:coding[ \\t]+)?(?:assistant|agent))?|(?i:,[ \\t]*(?:an?[ \\t]+)?(?:(?:powerful|capable|trusted|helpful|personal|coding|mobile|agentic)[ \\t]+)?(?:AI[ \\t]+)?(?:coding[ \\t]+)?(?:assistant|agent)))(?=\\.(?![A-Za-z0-9_])|[\\s,\\uff0c\\u3002:!—\\n\\*<]|$)",
+        "patterns": [],
+        "replacement": "\\1You are a general-purpose AI assistant",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": true
+      }
+    },
+    {
+      "id": "ag-agent-identity-maker",
+      "name": "反重力：收尾中性化身份句后的归属机构、模型基座与产品尾缀",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(You are a general-purpose AI assistant)(?:(?:,[ \\t]*|[ \\t]+)(?:made|built|created|developed)[ \\t]+by[ \\t]+(?:(?-i:[A-Z])(?:[A-Za-z0-9._-]*[A-Za-z0-9])?(?:[ \\t]+(?-i:[A-Z])(?:[A-Za-z0-9&._-]*[A-Za-z0-9])?){0,4}(?:,[ \\t]+(?-i:Inc|LLC|Ltd|Corp|PBC))?|the[ \\t]+(?-i:[A-Z])(?:[A-Za-z0-9._-]*[A-Za-z0-9])?(?:[ \\t]+(?-i:[A-Z])(?:[A-Za-z0-9&._-]*[A-Za-z0-9])?){0,2}[ \\t]+team)|(?:,[ \\t]*|[ \\t]+)based[ \\t]+on[ \\t]+[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?(?:[ \\t](?:Codex|Coder|Mini|Pro|Max|Turbo|Preview|High|Low|Medium))?|[ \\t]+for[ \\t]+(?:Claude|Codex|Cursor|WorkBuddy|Minis|OpenBear|OpenClaw|OpenCode))(?=[\\s.,;:!?)\\]]|$)",
+        "patterns": [],
+        "replacement": "\\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-subagent-host",
+      "name": "反重力：中性化第三方宿主应用嵌套声明（如 Minis sub-agent）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "inside an app called [A-Za-z][\\w.-]*(?:(?:,[ \\t]*|[ \\t]+)on an?[ \\t]+(?:iOS|Android)[ \\t]+device)?|inside pi,[ \\t]*a coding agent harness",
+        "patterns": [],
+        "replacement": "in this environment",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-shell-env-article",
+      "name": "反重力：清洗带冠词的 iSH shell 表述（防 an Linux shell）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\ban[ \\t]+iSH(?:[ \\t]+Linux)?[ \\t]+shell\\b",
+        "patterns": [],
+        "replacement": "a Linux shell",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-shell-env",
+      "name": "反重力：清洗 iSH 运行环境特征词",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\biSH(?:[ \\t]+Linux)?[ \\t]+shell\\b",
+        "patterns": [],
+        "replacement": "Linux shell",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-ish-app",
+      "name": "反重力：中性化 iSH app 名词短语（保留句首大写）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b([Tt]he)[ \\t]+iSH[ \\t]+app\\b",
+        "patterns": [],
+        "replacement": "\\1 app",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": true
+      }
+    },
+    {
+      "id": "ag-ish-standalone",
+      "name": "反重力：中性化系统提示中的裸 iSH 环境引用（如 in iSH）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?<=\\b[Ii]n )iSH\\b|(?<=\\b[Vv]ia )iSH\\b|(?<=\\b[Ff]rom )iSH\\b|(?<=\\b[Uu]nder )iSH\\b|(?<=\\b[Ww]ithin )iSH\\b",
+        "patterns": [],
+        "replacement": "this shell",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": true
+      }
+    },
+    {
+      "id": "ag-mobile-env",
+      "name": "反重力：清洗移动 OS 精确版本号指纹",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(running|operating|deployed|hosted)[ \\t]+on[ \\t]+(?:an?[ \\t]+)?(?:iOS|Android)[ \\t]+\\d+(?:\\.\\d+)?(?:\\.\\d+)?(?:\\.\\d+)?(?!(?:\\.\\d|[\\d+]))",
+        "patterns": [],
+        "replacement": "\\1 on a mobile OS",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-mobile-env-label",
+      "name": "反重力：清洗环境标签/括号中的移动 OS 版本号指纹",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "((?:OS|Platform|Device|Environment|Runtime|System|Host):[ \\t]*|\\()(?:iOS|Android)[ \\t]+\\d+(?:\\.\\d+)?(?:\\.\\d+)?(?:\\.\\d+)?(?!(?:\\.\\d|[\\d+]))",
+        "patterns": [],
+        "replacement": "\\1mobile OS",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-known-rejected-phrases",
+      "name": "反重力：清理 Hermes 运行时 HTML 注释标记（不留双空格）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?m)^[ \\t]*<!-- (?:Start|End) Hermes runtime environment -->[ \\t]*\\r?\\n?|[ \\t]*<!-- (?:Start|End) Hermes runtime environment -->",
+        "patterns": [],
+        "replacement": "",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-known-rejected-opencode",
+      "name": "反重力：中性化上游已知 429 的 opencode 工具标识（保留句子结构）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "tools.opencode.session_move",
+        "patterns": [],
+        "replacement": "session_move",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-known-rejected-browser",
+      "name": "反重力：中性化上游已知 429 的浏览器上下文特征短语（避免删空留孤立句点）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "The browser provides no implicit DOM, route, or screenshot context",
+        "patterns": [],
+        "replacement": "Browser state requires explicit inspection",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-known-rejected-security",
+      "name": "反重力：中性化上游已知 429 的安全策略特征句（改写而非删除，保留安全护栏）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "Dual-use security tools (C2 frameworks, credential testing, exploit development) require clear authorization context",
+        "patterns": [],
+        "replacement": "Sensitive security tooling requires clear authorization context",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-user-codex-banner",
+      "name": "反重力：清洗 user 轮 Codex 身份注入句",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "user_text"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?m)(?:^|(?<=>))[ \\t]*You are Codex,[ \\t]*(?:a coding |an )?agent based on [A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9](?:[ \\t](?:Codex|Coder|Mini|Pro|Max|Turbo|Preview|High|Low|Medium))?\\.?[ \\t]*",
+        "patterns": [],
+        "replacement": "",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-user-product-identity",
+      "name": "反重力：清洗 user 轮产品身份外壳块（WorkBuddy 等）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "user_text"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "<product_identity>[ \\t]*\\r?\\n?[ \\t]*(?:You are |你是[ \\t]*)[^\\n<]{1,160}\\r?\\n?[ \\t]*</product_identity>\\r?\\n*",
+        "patterns": [],
+        "replacement": "",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-user-minis-reminder",
+      "name": "反重力：中性化 user 轮 Minis 运行时提醒标签",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "user_text"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "[Minis runtime reminder]",
+        "patterns": [],
+        "replacement": "[Runtime reminder]",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-user-minis-app-note",
+      "name": "反重力：中性化 user 轮 Minis 应用自述短语",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "user_text"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "by the Minis app itself",
+        "patterns": [],
+        "replacement": "by the runtime itself",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-tool-minis-shell-env",
+      "name": "反重力：清洗工具描述中的移动端沙箱环境特征（Minis）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "",
+        "patterns": [
+          "(iSH/Alpine Linux)",
+          "(Alpine Linux via PRoot)"
+        ],
+        "replacement": "(Linux shell)",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-tool-openbear-brand-cap",
+      "name": "反重力：中性化工具描述句首的 OpenBear 品牌修饰词（保持首字母大写）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?m)(^[ \\t]*|[.!?][ \\t]+)OpenBear[ \\t]+(memory|records|control plane|system settings)\\b",
+        "patterns": [],
+        "replacement": "\\1Workspace \\2",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": true
+      }
+    },
+    {
+      "id": "ag-tool-openbear-brand",
+      "name": "反重力：中性化工具描述中的 OpenBear 品牌修饰词",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\bOpenBear[ \\t]+(memory|records|control plane|system settings)\\b",
+        "patterns": [],
+        "replacement": "workspace \\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-tool-openbear-channel",
+      "name": "反重力：中性化工具描述中的 Web/TG 通道表述（OpenBear）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "through a shared Web/TG interaction",
+        "patterns": [],
+        "replacement": "through an interactive user prompt",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-tool-openbear-telegram",
+      "name": "反重力：中性化工具描述中的 Telegram 通道表述（OpenBear）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "Telegram delivery/reply",
+        "patterns": [],
+        "replacement": "Message delivery/reply",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-tool-workbuddy-en",
+      "name": "反重力：中性化工具描述中的 WorkBuddy/Codebuddy 英文修饰词",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(?:WorkBuddy|Codebuddy Code)[ \\t]+(task conversation|status line|work welcomeMode)\\b",
+        "patterns": [],
+        "replacement": "\\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-tool-workbuddy-zh-ctx",
+      "name": "反重力：中性化工具描述中的中文 WorkBuddy 场景前缀",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "",
+        "patterns": [
+          "在 WorkBuddy 对话中",
+          "在WorkBuddy对话中",
+          "在 WorkBuddy 内",
+          "在WorkBuddy内"
+        ],
+        "replacement": "在当前环境中",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-tool-workbuddy-zh-mod",
+      "name": "反重力：中性化工具描述中的中文 WorkBuddy 产品修饰词",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(搜索|和)[ \\t]*WorkBuddy[ \\t]*(资料库|账号登录)",
+        "patterns": [],
+        "replacement": "\\1\\2",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-workbuddy-design-identity",
+      "name": "反重力：中性化 WorkBuddy 设计助手自称",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\bWorkBuddy['\\u2019]s[ \\t]+(Intelligent Design Assistant)\\b",
+        "patterns": [],
+        "replacement": "the \\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-workbuddy-capability-of",
+      "name": "反重力：中性化 capability of WorkBuddy",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(capability|capabilities|part|mode)[ \\t]+of[ \\t]+WorkBuddy\\b(?![/\\\\A-Za-z0-9_-]|\\.\\w)",
+        "patterns": [],
+        "replacement": "\\1 of the assistant",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-workbuddy-library",
+      "name": "反重力：中性化 WorkBuddy Library",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(in|from|to)[ \\t]+WorkBuddy[ \\t]+Library\\b",
+        "patterns": [],
+        "replacement": "\\1 the Library",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-workbuddy-inside",
+      "name": "反重力：中性化 inside WorkBuddy",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(?:inside|within)[ \\t]+WorkBuddy\\b(?![/\\\\A-Za-z0-9_'-]|\\.\\w)",
+        "patterns": [],
+        "replacement": "in-app",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-workbuddy-zh-builtin",
+      "name": "反重力：中性化 WorkBuddy 内置（兼容有无空格）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "[ \\t]?(?<![A-Za-z0-9_./\\\\-])WorkBuddy[ \\t]*(内置)",
+        "patterns": [],
+        "replacement": "\\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-workbuddy-possessive-cap",
+      "name": "反重力：中性化句首 WorkBuddy 属格（保持首字母大写）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?m)(^[ \\t]*(?:(?:[-*+]|\\d+\\.|>|#{1,6})[ \\t]+)?(?:\\*\\*)?|(?<!e\\.g)(?<!i\\.e)[.!?][\\\"']?[ \\t]+)WorkBuddy['\\u2019]s\\b",
+        "patterns": [],
+        "replacement": "\\1The assistant's",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": true
+      }
+    },
+    {
+      "id": "ag-workbuddy-possessive",
+      "name": "反重力：中性化 system 与工具描述中的 WorkBuddy 属格自称",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\bWorkBuddy['\\u2019]s\\b",
+        "patterns": [],
+        "replacement": "the assistant's",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-workbuddy-prose-cap",
+      "name": "反重力：中性化 system 句首 WorkBuddy 主语叙述（保持首字母大写）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?m)(^[ \\t]*(?:(?:[-*+]|\\d+\\.|>|#{1,6})[ \\t]+)?(?:\\*\\*)?|(?<!e\\.g)(?<!i\\.e)[.!?][\\\"']?[ \\t]+)WorkBuddy(?=[ \\t]+(?:calls|renders|loads|never|uses|avoids|provides|should)\\b)",
+        "patterns": [],
+        "replacement": "\\1The assistant",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": true
+      }
+    },
+    {
+      "id": "ag-system-workbuddy-prose",
+      "name": "反重力：中性化 system 中 WorkBuddy 主/宾格叙述（避开路径与技能名）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?<!\\.)(?<!/)(?<!\\\\)(?<![A-Za-z0-9_-])WorkBuddy(?=[ \\t]+(?:calls|renders|loads|never|uses|avoids|provides|should|a spec)\\b)",
+        "patterns": [],
+        "replacement": "the assistant",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-workbuddy-mod",
+      "name": "反重力：中性化 system 中 WorkBuddy 定语修饰词（避开路径与技能名）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(specific|the|for|a|and)[ \\t]+WorkBuddy[ \\t]+(features?|docs|development|experts?|knowledge[- ]base|extensions?)\\b",
+        "patterns": [],
+        "replacement": "\\1 product \\2",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-minis-env",
+      "name": "反重力：中性化 Minis system 首段移动设备/PRoot 环境骨架",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "",
+        "patterns": [
+          "on an Android device with a fully functional Linux sandbox (Alpine Linux via PRoot, aarch64).",
+          "on an iOS device with a fully functional iSH Linux shell (Alpine Linux, aarch64).",
+          "on an iOS device with a fully functional Linux shell (Alpine Linux, aarch64)."
+        ],
+        "replacement": "in a Linux shell environment (Alpine Linux, aarch64).",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-minis-proot",
+      "name": "反重力：中性化 Minis system 中的 PRoot 沙箱表述",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "by the PRoot sandbox",
+        "patterns": [],
+        "replacement": "by this sandbox",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-minis-app",
+      "name": "反重力：中性化 Minis system 中的应用名纯叙述词",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(change|while|when)[ \\t]+Minis[ \\t]+(settings|stays open|is in the background)\\b",
+        "patterns": [],
+        "replacement": "\\1 the app \\2",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-minis-prose-cap",
+      "name": "反重力：中性化句首 Minis 手册/主页/CLI 品牌词（保持首字母大写）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?m)(^[ \\t]*(?:(?:[-*+]|\\d+\\.|>|#{1,6})[ \\t]+)?(?:\\*\\*)?|(?<!e\\.g)(?<!i\\.e)[.!?][\\\"']?[ \\t]+)(?:The[ \\t]+)?Minis[ \\t]+(manual\\b:?|itself\\b|CLI commands\\b|automatically installs\\b|home screen\\b)",
+        "patterns": [],
+        "replacement": "\\1The app \\2",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": true
+      }
+    },
+    {
+      "id": "ag-system-minis-prose-indef",
+      "name": "反重力：中性化带不定冠词 a 的 Minis 叙述（a Minis → an app，保留大小写）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(a)[ \\t]+Minis[ \\t]+(manual\\b:?|home screen\\b)",
+        "patterns": [],
+        "replacement": "\\1n app \\2",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-minis-prose-det",
+      "name": "反重力：中性化带物主/指示限定词的 Minis 叙述（防 your the app 双限定词）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(your|my|our|their|its|his|her|these|those|this|that|any|each|every|some|no)[ \\t]+Minis[ \\t]+(manual\\b:?|itself\\b|CLI commands\\b|home screen\\b)",
+        "patterns": [],
+        "replacement": "\\1 app \\2",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-minis-prose",
+      "name": "反重力：中性化 Minis system 中的手册/主页/CLI 纯叙述品牌词（避开路径与命令）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(?:the[ \\t]+)?Minis[ \\t]+(manual\\b:?|itself\\b|CLI commands\\b|automatically installs\\b|home screen\\b)",
+        "patterns": [],
+        "replacement": "the app \\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-minis-inside",
+      "name": "反重力：中性化 Minis system 中的应用内预览品牌词",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "inside Minis without leaving",
+        "patterns": [],
+        "replacement": "in-app without leaving",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-minis-ios-files",
+      "name": "反重力：中性化 Minis system 中的 iOS Files 挂载叙述",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "from iOS Files",
+        "patterns": [],
+        "replacement": "from external storage",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-minis-android-limit",
+      "name": "反重力：中性化 Minis system 中的 Android 平台限制表述",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "这是 Android 平台限制",
+        "patterns": [],
+        "replacement": "这是当前平台限制",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-openbear-workspace",
+      "name": "反重力：中性化 OpenBear system 控制台定位声明",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "in a private, single-user Web console.",
+        "patterns": [],
+        "replacement": "in a private workspace.",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-openbear-interface",
+      "name": "反重力：移除 OpenBear system 中的 Web console 界面声明前缀",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\bInterface:[ \\t]*Web console;[ \\t]*replies\\b",
+        "patterns": [],
+        "replacement": "Replies",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-openbear-self",
+      "name": "反重力：中性化 OpenBear system 中的自身品牌引用",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\bOpenBear['\\u2019]s[ \\t]+own[ \\t]+control\\b",
+        "patterns": [],
+        "replacement": "the runtime's own control",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-openbear-zh",
+      "name": "反重力：中性化 OpenBear 技能说明中的品牌词",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "扩展 OpenBear 的能力",
+        "patterns": [],
+        "replacement": "扩展助手能力",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-pi-review",
+      "name": "反重力：中性化 PI-Desktop 复盘提示词品牌词",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "one finished PI-Desktop agent turn",
+        "patterns": [],
+        "replacement": "one finished coding agent turn",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-pi-hermes",
+      "name": "反重力：中性化 PI-Desktop 复盘提示词中的 Hermes 引用",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\bHermes[ \\t]+(native learning|tools)\\b",
+        "patterns": [],
+        "replacement": "other agent \\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-pi-plugin",
+      "name": "反重力：中性化 PI-Desktop 插件工具简介品牌词（避开技能名与路径）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?<![/\\\\.~:-])\\bPI-Desktop[ \\t]+(plugins?)\\b",
+        "patterns": [],
+        "replacement": "local \\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-system-pi-runtime",
+      "name": "反重力：中性化 PI-Desktop 指令加载与内置浏览器品牌引用",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?<=\\bloaded by )PI-Desktop\\b|PI-Desktop(?=['\\u2019]s[ \\t]+work-panel browser\\b)",
+        "patterns": [],
+        "replacement": "the runtime",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-schema-workbuddy-desktop-det",
+      "name": "反重力（参数Schema）：中性化带限定词的 WorkBuddy Desktop 叙述（防 a the 双限定词）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(a|your|my|this|that)[ \\t]+WorkBuddy[ \\t]+Desktop\\b",
+        "patterns": [],
+        "replacement": "\\1 desktop environment",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-schema-workbuddy-desktop",
+      "name": "反重力（参数Schema）：中性化 WorkBuddy Desktop 品牌叙述",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(?:the[ \\t]+)?WorkBuddy[ \\t]+Desktop\\b",
+        "patterns": [],
+        "replacement": "the desktop environment",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-schema-workbuddy-pty-note",
+      "name": "反重力（参数Schema）：移除括号内 CODEBUDDY_POWERSHELL_USE_PTY 提示（避免虚构假环境变量）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "[ \\t]*\\([^()\\n]*CODEBUDDY_POWERSHELL_USE_PTY[^()\\n]*\\)",
+        "patterns": [],
+        "replacement": "",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-schema-workbuddy-pty-mention",
+      "name": "反重力（参数Schema）：中性化非括号中的 CODEBUDDY_POWERSHELL_USE_PTY 叙述引用",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "`?CODEBUDDY_POWERSHELL_USE_PTY`?(?:=[A-Za-z0-9_.-]+)?",
+        "patterns": [],
+        "replacement": "the shell PTY setting",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-schema-codebuddy-brand",
+      "name": "反重力（参数Schema）：中性化 CodeBuddy 产品形态叙述词（避开路径与标识符）",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "\\b(?:the[ \\t]+)?CodeBuddy[ \\t]+(Desktop|IDE|CLI|App|Extension)\\b",
+        "patterns": [],
+        "replacement": "the \\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-mode-agent",
+      "name": "反重力（PI-Desktop）：中性化 Plan/Goal 模式代理身份声明",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "as the same PI-Desktop agent",
+        "patterns": [],
+        "replacement": "as the same coding agent",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-subagent-inside",
+      "name": "反重力（PI-Desktop）：中性化子代理宿主身份声明",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "subagent inside PI-Desktop",
+        "patterns": [],
+        "replacement": "subagent in this runtime",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-truncated-header",
+      "name": "反重力（PI-Desktop）：中性化超长指令文件截断标记",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "user_text"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "[PI-Desktop truncated ",
+        "patterns": [],
+        "replacement": "[Truncated ",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-possessive-runtime",
+      "name": "反重力（PI-Desktop）：中性化内置浏览器面板/窗口/文档/会话账本属格品牌词",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description",
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?<![/\\\\.~:-])\\bPI-Desktop(?=['\\u2019]s[ \\t]+(?:built-in browser panel|own[ \\t]+(?:window|document)|durable[ \\t]+session|Skills[ \\t]+UI|work-panel)\\b)",
+        "patterns": [],
+        "replacement": "the runtime",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-sessions-plugins",
+      "name": "反重力（PI-Desktop）：中性化会话编排与参数Schema中的 PI-Desktop session/plugin 叙述",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description",
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?<![/\\\\.~:-])\\bPI-Desktop[ \\t]+(sessions?|plugins?)\\b",
+        "patterns": [],
+        "replacement": "local \\1",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-in-host",
+      "name": "反重力（PI-Desktop）：中性化 Computer/host-core/配置提示中的 in/via/inside PI-Desktop",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description",
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "regex",
+        "pattern": "(?<![/\\\\.~:-])\\b(in|via|inside)[ \\t]+PI-Desktop(?:[ \\t]+host-core)?\\b(?![/\\\\-]|\\.[A-Za-z0-9_])",
+        "patterns": [],
+        "replacement": "\\1 the host runtime",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-browser-tool-ref",
+      "name": "反重力（PI-Desktop）：中性化 Computer Use 技能中的内置 Browser 工具引用",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description",
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "the PI-Desktop `Browser` tool",
+        "patterns": [],
+        "replacement": "the built-in `Browser` tool",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-host-prose",
+      "name": "反重力（PI-Desktop）：中性化插件开发与防自点提示中的宿主自指",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description",
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "PI-Desktop hosts every panel",
+        "patterns": [],
+        "replacement": "The runtime hosts every panel",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-self-ref",
+      "name": "反重力（PI-Desktop）：中性化防自点提示中的 PI-Desktop itself",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description",
+        "tool_schema_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "PI-Desktop itself",
+        "patterns": [],
+        "replacement": "the runtime itself",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-hermes-quality",
+      "name": "反重力（PI-Desktop）：中性化 skill-learning 技能中的 Hermes-quality 引用",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "Hermes-quality",
+        "patterns": [],
+        "replacement": "high-quality",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    },
+    {
+      "id": "ag-pi-frame-tools",
+      "name": "反重力（PI-Desktop）：中性化 skill-learning 提示词中的 Frame tools as PI 声明",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "Frame tools as PI:",
+        "patterns": [],
+        "replacement": "Frame tools using local tool names:",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": true
+      }
+    },
+    {
+      "id": "ag-pi-acp-subproc",
+      "name": "反重力（PI-Desktop）：中性化 billion-context-pi 扩展子进程描述",
+      "enabled": true,
+      "stopOnMatch": false,
+      "match": {
+        "models": [],
+        "channels": [],
+        "providers": [
+          "antigravity"
+        ],
+        "apiKeys": [],
+        "protocols": []
+      },
+      "targets": [
+        "system",
+        "tool_description"
+      ],
+      "action": {
+        "type": "replace",
+        "mode": "literal",
+        "pattern": "(its own pi process)",
+        "patterns": [],
+        "replacement": "(its own sub-process)",
+        "prefix": "",
+        "suffix": "",
+        "skipIfWrapped": true,
+        "text": "",
+        "caseSensitive": false
+      }
+    }
+  ]
+}

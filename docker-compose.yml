@@ -1,0 +1,25 @@
+services:
+  prompt-clean-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: local/prompt-clean-gateway:latest
+    container_name: prompt-clean-gateway
+    restart: unless-stopped
+    # 使用 host 网络时，代理默认监听 127.0.0.1:22130，管理端仅监听 127.0.0.1:22131，
+    # 可直接反代同机 127.0.0.1:22122 的 Parrot，无公网暴露。
+    # 如需走 Docker bridge 网络，请改用 networks 并把 config.json 的 listen 改为 0.0.0.0:22130、
+    # upstream 改为 http://parrot:22122，仅将代理端口映射到宿主回环。
+    network_mode: host
+    read_only: true
+    volumes:
+      - ./configs:/app/configs
+    environment:
+      - CLEAN_GW_CONFIG=/app/configs/config.json
+      # 可选：为回环管理 API 开启 Bearer Key 鉴权
+      # - CLEAN_GW_ADMIN_KEY=replace-with-strong-random-key
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
