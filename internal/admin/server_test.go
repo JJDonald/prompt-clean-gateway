@@ -20,6 +20,11 @@ func setupTestAdmin(t *testing.T, adminKey string) (*httptest.Server, string) {
 	dir := t.TempDir()
 	rulesPath := filepath.Join(dir, "ag.json")
 	tmPath := filepath.Join(dir, "ag-tools.json")
+	for _, path := range []string{rulesPath, tmPath} {
+		if err := os.WriteFile(path, []byte(`{"enabled":true}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
 	cfg := &config.GatewayConfig{
 		Listen:      "127.0.0.1:0",
 		AdminListen: "127.0.0.1:0",

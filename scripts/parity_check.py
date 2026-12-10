@@ -330,9 +330,12 @@ def main() -> int:
     assert fn_params["title"] == "the desktop environment Shell Params", fn_params["title"]
     assert fn_params["$comment"] == "Only for a desktop environment session", fn_params["$comment"]
     assert fn_params["required"] == ["command"]
-    assert "iSH" not in cmd_desc and "WorkBuddy Desktop" not in cmd_desc and "CODEBUDDY_POWERSHELL_USE_PTY" not in cmd_desc and "CodeBuddy" not in cmd_desc, cmd_desc
-    assert "POWERSHELL_USE_PTY" not in cmd_desc, f"must not fabricate fake env var name: {cmd_desc}"
-    assert fn_params["properties"]["command"]["enumDescriptions"][0] == "Run via this shell on the desktop environment"
+    assert cmd_desc == (
+        "Shell command to run inside an iSH shell on the desktop environment "
+        "(set CODEBUDDY_POWERSHELL_USE_PTY=1 if needed). "
+        "PTY mode is controlled by `CODEBUDDY_POWERSHELL_USE_PTY` in CodeBuddy CLI."
+    ), cmd_desc
+    assert fn_params["properties"]["command"]["enumDescriptions"][0] == "Run via iSH on the desktop environment"
     print(f"  PASS ag-gateway-tool-schema-{len(ag_gw_settings['rules'])}rules                hits={len(r1['report']['hits']):2d} replacements={r1['report']['totalReplacements']}")
     print(f"       -> {cmd_desc!r}")
 

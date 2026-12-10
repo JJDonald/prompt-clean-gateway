@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
@@ -42,10 +43,7 @@ func RestoreHTTPResponse(resp *http.Response, protocol string, reqMap *RequestMa
 		if ce == "gzip" {
 			gz, err := gzip.NewReader(src)
 			if err != nil {
-				if warn != nil {
-					warn("[tool_map] failed to open gzip SSE reader (fail-open): " + err.Error())
-				}
-				return nil
+				return err
 			}
 			src = &gzipReadCloser{gz: gz, raw: src}
 			resp.Header.Del("Content-Encoding")
@@ -555,6 +553,10 @@ func restoreAnthropicBlock(raw json.RawMessage, rev map[string]string, searchFie
 
 // --- TCP-split-safe SSE streaming reader ---
 
+const maxSSEFrameBytes = 1024 * 1024 // includes event delimiter
+
+var errSSEFrameTooLarge = errors.New("upstream SSE frame exceeds 1 MiB")
+
 type sseRestoreReader struct {
 	src       io.ReadCloser
 	protocol  string
@@ -614,8 +616,13 @@ func (r *sseRestoreReader) Read(p []byte) (int, error) {
 		}
 		n, err := r.src.Read(r.readBuf)
 		if n > 0 {
+			// A delimiter split across reads can start up to three bytes back.
+			scanFrom := max(0, len(r.pending)-3)
 			r.pending = append(r.pending, r.readBuf[:n]...)
-			r.drainCompleteEvents()
+			if frameErr := r.drainCompleteEvents(scanFrom); frameErr != nil {
+				r.err = frameErr
+				continue
+			}
 		}
 		if err != nil {
 			if err == io.EOF {
@@ -654,11 +661,19 @@ func (r *sseRestoreReader) Read(p []byte) (int, error) {
 	return copied, nil
 }
 
-func (r *sseRestoreReader) drainCompleteEvents() {
+func (r *sseRestoreReader) drainCompleteEvents(scanFrom int) error {
 	for {
-		idx, sepLen := findSSEEventBoundary(r.pending)
+		idx, sepLen := findSSEEventBoundary(r.pending[scanFrom:])
 		if idx < 0 {
-			return
+			if len(r.pending) > maxSSEFrameBytes {
+				return errSSEFrameTooLarge
+			}
+			return nil
+		}
+		idx += scanFrom
+		scanFrom = 0
+		if idx+sepLen > maxSSEFrameBytes {
+			return errSSEFrameTooLarge
 		}
 		eventBody := r.pending[:idx]
 		sep := r.pending[idx : idx+sepLen]
@@ -666,7 +681,7 @@ func (r *sseRestoreReader) drainCompleteEvents() {
 		remaining := r.pending[idx+sepLen:]
 		if len(remaining) == 0 {
 			r.pending = r.pending[:0]
-			return
+			return nil
 		}
 		r.pending = remaining
 	}

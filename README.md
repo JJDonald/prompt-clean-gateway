@@ -41,13 +41,16 @@ go run ./cmd/gateway -config ./configs/config.json -check
 go run ./cmd/gateway -config ./configs/config.json
 ```
 
-Docker 部署（与同机 Parrot 配合）：
+Docker 部署（与同机 Parrot 配合）：先按上一步创建 `configs/config.json`。主配置只读挂载；管理 API 原子保存需要对 `configs/rules` 目录有创建和重命名权限。普通 Linux Docker（无 UID 重映射）可由管理员执行以下一次性准备，只授权规则目录本身；rootless 或 userns 部署请使用容器 UID 10001 对应的宿主 UID。
 
 ```bash
+sudo chown 10001 ./configs/rules
 docker compose build --build-arg GO_IMAGE=golang:1.25-alpine
 docker compose up -d
 curl -s http://127.0.0.1:22131/healthz
 ```
+
+显式配置的规则或映射文件缺失时，启动和 `-check` 会失败；运行中缺失则报告重载错误，继续使用最近一次成功加载的版本。启用工具改名后，SSE 还原器对单个事件（含分隔符）限制为 1 MiB；超过限制会中断该响应，而非继续缓冲或发送未还原的工具名。
 
 客户端路由：
 - 反重力清洗入口：`http://127.0.0.1:22130/ag/v1/...`（转发至 Parrot `/v1/...`）

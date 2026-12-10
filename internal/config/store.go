@@ -220,15 +220,6 @@ func (s *Store) loadProfileRulesLocked(pr *ProfileRuntime, initial bool) error {
 	}
 	info, err := os.Stat(path)
 	if err != nil {
-		if os.IsNotExist(err) {
-			if initial {
-				s.logger.Printf("[rules] profile=%s rulesFile=%s does not exist yet; starting with empty rules", pr.Config.Name, path)
-				eng, _ := rules.Compile(rules.DefaultSettings())
-				pr.engine.Store(eng)
-				return nil
-			}
-			return nil
-		}
 		return err
 	}
 	if !initial && info.ModTime().Equal(pr.lastMod) && info.Size() == pr.lastSize {
@@ -276,15 +267,6 @@ func (s *Store) loadProfileToolMappingLocked(pr *ProfileRuntime, initial bool) e
 	}
 	info, err := os.Stat(path)
 	if err != nil {
-		if os.IsNotExist(err) {
-			if initial {
-				s.logger.Printf("[tool_map] profile=%s toolMappingFile=%s does not exist yet; starting disabled", pr.Config.Name, path)
-				tm, _ := toolmap.Compile(toolmap.DefaultConfig())
-				pr.toolMapper.Store(tm)
-				return nil
-			}
-			return nil
-		}
 		return err
 	}
 	if !initial && info.ModTime().Equal(pr.tmLastMod) && info.Size() == pr.tmLastSize {

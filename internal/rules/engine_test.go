@@ -741,23 +741,23 @@ func TestAntigravityPIDesktopCoverageAndRedlines(t *testing.T) {
 				},
 			},
 			{
-				"name":        "Computer",
-				"description": "the user picks the target in PI-Desktop, and every step is re-validated against it.",
+				"name":         "Computer",
+				"description":  "the user picks the target in PI-Desktop, and every step is re-validated against it.",
 				"input_schema": map[string]any{"type": "object", "properties": map[string]any{}},
 			},
 			{
-				"name":        "plugin_pi_session_orchestrator_SessionTask",
-				"description": "Coordinate durable PI-Desktop sessions. PI-Desktop's durable session communication ledger is authoritative.",
+				"name":         "plugin_pi_session_orchestrator_SessionTask",
+				"description":  "Coordinate durable PI-Desktop sessions. PI-Desktop's durable session communication ledger is authoritative.",
 				"input_schema": map[string]any{"type": "object", "properties": map[string]any{}},
 			},
 			{
-				"name":        "FooTool",
-				"description": "FooTool tool via PI-Desktop host-core",
+				"name":         "FooTool",
+				"description":  "FooTool tool via PI-Desktop host-core",
 				"input_schema": map[string]any{"type": "object", "properties": map[string]any{}},
 			},
 			{
-				"name":        "acp_delegate",
-				"description": "Hand a self-contained task to a fresh sub-agent running in a clean context (its own pi process).",
+				"name":         "acp_delegate",
+				"description":  "Hand a self-contained task to a fresh sub-agent running in a clean context (its own pi process).",
 				"input_schema": map[string]any{"type": "object", "properties": map[string]any{}},
 			},
 		},
@@ -798,7 +798,10 @@ func TestAntigravityPIDesktopCoverageAndRedlines(t *testing.T) {
 	}
 	// Strip the preserved redline line before checking zero residual brand leaks.
 	nonRedline := strings.ReplaceAll(gotSys, "REDLINE_START "+redlineBlock+" REDLINE_END", "")
-	for _, forbidden := range []string{"PI-Desktop", "Hermes", "Frame tools as PI:"} {
+	if !strings.Contains(nonRedline, "Do not mention Hermes tools.") || !strings.Contains(nonRedline, "Prefer the `Browser` tool") {
+		t.Fatal("tool instruction or browser reference changed meaning")
+	}
+	for _, forbidden := range []string{"PI-Desktop", "Hermes-quality", "Frame tools as PI:"} {
 		if strings.Contains(nonRedline, forbidden) {
 			t.Fatalf("residual %q in cleaned system prompt:\n%s", forbidden, nonRedline)
 		}
@@ -808,7 +811,10 @@ func TestAntigravityPIDesktopCoverageAndRedlines(t *testing.T) {
 	for _, rawTool := range parsed["tools"].([]any) {
 		toolMap := rawTool.(map[string]any)
 		desc := toolMap["description"].(string)
-		for _, forbidden := range []string{"PI-Desktop", "host-core", "own pi process"} {
+		if toolMap["name"] == "acp_delegate" && !strings.Contains(desc, "(its own pi process)") {
+			t.Fatal("delegate process identity lost")
+		}
+		for _, forbidden := range []string{"PI-Desktop", "host-core"} {
 			if strings.Contains(desc, forbidden) {
 				t.Fatalf("residual %q in tool %v description: %s", forbidden, toolMap["name"], desc)
 			}
@@ -819,9 +825,9 @@ func TestAntigravityPIDesktopCoverageAndRedlines(t *testing.T) {
 		}
 	}
 
-	// Verify user_text truncated header cleaned.
+	// A user-provided truncation marker is not trusted runtime metadata.
 	userMsg := parsed["messages"].([]any)[0].(map[string]any)["content"].(string)
-	if !strings.HasPrefix(userMsg, "[Truncated notes.md:") {
-		t.Fatalf("expected truncated user header cleaned, got %q", userMsg)
+	if userMsg != "[PI-Desktop truncated notes.md: loaded the first 100 of 200 bytes]" {
+		t.Fatalf("expected original user text, got %q", userMsg)
 	}
 }

@@ -322,43 +322,37 @@ func (m *Mapper) ResolveRequestMap(toolNames []string, warn func(string)) *Reque
 		return nil
 	}
 
-	proposals := make(map[string]string, len(unique))
-	unmapped := make(map[string]struct{}, len(unique))
+	// Reject shared destinations, then propagate each retained original name
+	// backwards through the remaining (unique-destination) rename chains.
+	forward := make(map[string]string)
+	reverse := make(map[string]string)
+	counts := make(map[string]int)
 	for _, orig := range unique {
 		cand := m.propose(orig)
-		if cand == orig {
-			unmapped[orig] = struct{}{}
-		} else {
-			proposals[orig] = cand
-		}
-	}
-	if len(proposals) == 0 {
-		return nil
-	}
-
-	forward := make(map[string]string, len(proposals))
-	reverse := make(map[string]string, len(proposals))
-	for _, orig := range unique {
-		cand, ok := proposals[orig]
-		if !ok {
-			continue
-		}
-		if _, existsUnmapped := unmapped[cand]; existsUnmapped {
-			if warn != nil {
-				warn(fmt.Sprintf("[tool_map] skipping %q -> %q: collides with existing unmapped tool in request", orig, cand))
-			}
-			unmapped[orig] = struct{}{}
-			continue
-		}
-		if prevOrig, existsMapped := reverse[cand]; existsMapped {
-			if warn != nil {
-				warn(fmt.Sprintf("[tool_map] skipping %q -> %q: collides with %q -> %q", orig, cand, prevOrig, cand))
-			}
-			unmapped[orig] = struct{}{}
-			continue
-		}
 		forward[orig] = cand
-		reverse[cand] = orig
+		counts[cand]++
+	}
+	var retained []string
+	for _, orig := range unique {
+		cand := forward[orig]
+		if cand == orig || counts[cand] > 1 {
+			if cand != orig && warn != nil {
+				warn(fmt.Sprintf("[tool_map] skipping %q -> %q: destination collision", orig, cand))
+			}
+			delete(forward, orig)
+			retained = append(retained, orig)
+		} else {
+			reverse[cand] = orig
+		}
+	}
+	for len(retained) > 0 {
+		name := retained[len(retained)-1]
+		retained = retained[:len(retained)-1]
+		if orig, ok := reverse[name]; ok {
+			delete(reverse, name)
+			delete(forward, orig)
+			retained = append(retained, orig)
+		}
 	}
 	if len(forward) == 0 {
 		return nil

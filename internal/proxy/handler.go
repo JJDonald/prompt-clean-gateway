@@ -194,10 +194,7 @@ func (h *Handler) cleanAndForward(
 	limited := io.LimitReader(r.Body, maxBytes+1)
 	rawBytes, readErr := io.ReadAll(limited)
 	if readErr != nil {
-		pr.FailedOpen.Add(1)
-		h.logger.Printf("[clean] profile=%s read body failed (fail-open): %v", pr.Config.Name, readErr)
-		r.Body = io.NopCloser(bytes.NewReader(rawBytes))
-		rp.ServeHTTP(w, r)
+		writeJSONError(w, http.StatusBadRequest, "incomplete_body", "could not read complete request body")
 		return
 	}
 	if int64(len(rawBytes)) > maxBytes {

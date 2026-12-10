@@ -115,7 +115,7 @@ func applyRuleToText(rule *CompiledRule, text string, warned map[string]struct{}
 	case ActionReplace:
 		newText, count, exceeded, err := rule.matcher.replaceAll(text, rule.replParts, maxRunes)
 		if err != nil {
-			warnOnce(warned, rule.ID, warn, fmt.Sprintf("[prompt_rules] rule %q regex error skipped: %v", rule.ID, err))
+			warnOnce(warned, rule.ID, warn, fmt.Sprintf("[prompt_rules] rule %q regex match failed, skipped (input_runes=%d)", rule.ID, origRunes))
 			return text, 0
 		}
 		if exceeded {
@@ -126,7 +126,7 @@ func applyRuleToText(rule *CompiledRule, text string, warned map[string]struct{}
 	case ActionWrap:
 		newText, count, exceeded, err := rule.matcher.wrapAll(text, rule.Prefix, rule.Suffix, rule.SkipIfWrapped, maxRunes)
 		if err != nil {
-			warnOnce(warned, rule.ID, warn, fmt.Sprintf("[prompt_rules] rule %q regex error skipped: %v", rule.ID, err))
+			warnOnce(warned, rule.ID, warn, fmt.Sprintf("[prompt_rules] rule %q regex match failed, skipped (input_runes=%d)", rule.ID, origRunes))
 			return text, 0
 		}
 		if exceeded {
